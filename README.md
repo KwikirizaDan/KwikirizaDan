@@ -1,88 +1,25 @@
-<h1 align="center">Kwikiriza Dan</h1>
 <p align="center">
-  <b>Full-Stack Engineer · Health Data & Biometric Identity Systems</b><br/>
-  Building hospital software in Uganda 🇺🇬 · Remote-ready (UTC+3)
+<img src="./assets/header.svg" width="100%" align="top" alt="Kwikiriza Dan: Full-Stack Engineer · Health Data & Biometric Identity. OpenMRS · FHIR R4 · Next.js · FastAPI · PostgreSQL · Docker. Kampala, Uganda · UTC+3. Open to remote roles.">
+<img src="./assets/sec-links.svg" width="100%" align="top" alt="Links">
+<a href="https://www.linkedin.com/in/kwikiriza-dan-105819221/"><img src="./assets/links/linkedin.svg" width="25%" align="top" alt="LinkedIn"></a><a href="https://skolia-omega.vercel.app"><img src="./assets/links/skolia.svg" width="25%" align="top" alt="Skolia live demo"></a><a href="https://lendwel.vercel.app"><img src="./assets/links/lendwell.svg" width="25%" align="top" alt="LendWell live demo"></a><a href="https://github.com/KwikirizaDan/ats-docs-generator"><img src="./assets/links/ats.svg" width="25%" align="top" alt="ATS Docs Generator repo"></a>
+<img src="./assets/sec-stats.svg" width="100%" align="top" alt="Activity">
+<img src="./assets/stats.svg" width="100%" align="top" alt="132 contributions this year, 77 repositories, 30 pull requests, longest streak 3 days, 10 paying clients, on GitHub since 2023.">
+<img src="./assets/city.svg" width="100%" align="top" alt="Contribution city: an isometric night skyline with one building per day of the last year.">
+<img src="./assets/sec-projects.svg" width="100%" align="top" alt="Projects">
+<a href="https://skolia-omega.vercel.app"><img src="./assets/card-skolia.svg" width="50%" align="top" alt="Skolia: School management system with 15+ modules: students, finance, HR, library, boarding and transport. Parent portal, generated report cards and a WhatsApp AI assistant for parents."></a><a href="https://lendwel.vercel.app"><img src="./assets/card-lendwell.svg" width="50%" align="top" alt="LendWell: SACCO platform for savings, loans and fines. 3 interest modes, a 5-step loan workflow, MTN MoMo / Airtel Money, and an audit trail on every ledger change. Offline desktop edition."></a>
+<img src="./assets/card-emr.svg" width="50%" align="top" alt="Hospital EMR · GSI: EMR across 6 service points: 8 custom OpenMRS modules (theatre, peri-op, consent, fingerprint ID, audit), a FHIR R4 gateway, Keycloak SSO, Metabase reporting and Docker deploys. Private code."><a href="https://github.com/KwikirizaDan/ats-docs-generator"><img src="./assets/card-ats.svg" width="50%" align="top" alt="ATS Docs Generator: API that turns CV data into ATS-friendly PDF, DOCX and HTML. Gemini extracts uploaded CVs and drafts cover letters. Telegram bot wizard, Make.com ready."></a>
+<img src="./assets/card-disastermap.svg" width="50%" align="top" alt="DisasterMap Uganda API: Ingests weather and humanitarian alerts (ReliefWeb, WHO, FAO) and serves partners through rate-limited API keys, with SMS, USSD and WhatsApp alerts."><img src="./assets/card-biometric.svg" width="50%" align="top" alt="biometric-bridge: Fingerprint (1:1 / 1:N) and face recognition toolkit with a mock scanner, liveness checks, score fusion and privacy-by-design docs. Coming soon.">
 </p>
 
 <p align="center">
-  <a href="mailto:kwikirizadan55@gmail.com"><img src="https://img.shields.io/badge/Email-Contact-D14836?logo=gmail&logoColor=white" alt="Email"/></a>
-  <img src="https://img.shields.io/badge/Open%20to-Remote%20roles-2ea44f" alt="Open to remote roles"/>
+<a href="https://skolia-omega.vercel.app"><img src="./assets/skolia-login.png" width="49%" alt="Skolia sign-in screen"></a>
+<a href="https://lendwel.vercel.app"><img src="./assets/lendwell-login.png" width="49%" alt="LendWell sign-in screen"></a>
 </p>
-
----
-
-### 👋 About me
-
-I build **secure, data-driven systems that real people depend on**: hospital records, school and SACCO management, disaster alerts.
-
-- 🏥 **Now:** Software Developer at **Global Surgical Initiatives**, building a hospital EMR on **OpenMRS** with a **Next.js** front end. It joins up lab (OpenELIS), imaging (Orthanc) and **fingerprint patient identification** behind **Keycloak** single sign-on.
-- 🧬 **Specialities:** biometric identity integration, healthcare interoperability (**FHIR R4**), and **reporting/analytics** designed in from day one.
-- 🏢 **Founder, Binary Labs Solutions:** 6+ business apps shipped. Two offline desktop products are in use by **10 paying clients**.
-- 🔐 Secure by design: RBAC, audit trails, OAuth 2.0 / OIDC, and Uganda's Data Protection and Privacy Act, 2019.
-
----
-
-### 🚀 Featured work
-
-| Project | What it is | Stack |
-|---|---|---|
-| **Hospital EMR**, GSI Kyabirwa *(private)* | EMR across 6 service points: 8 custom OpenMRS modules (theatre, peri-op, consent, **biometric ID**, audit), FHIR gateway, SSO, Metabase reporting, Docker/Dokploy deploy | OpenMRS · Java · Next.js · FastAPI · PostgreSQL · Keycloak |
-| **[Skolia](https://skolia-omega.vercel.app)** | School management system: 15+ modules, parent portal, generated report cards, WhatsApp AI assistant | Next.js · TypeScript · PostgreSQL |
-| **[LendWell](https://lendwel.vercel.app)** | SACCO platform: savings, loans, MTN MoMo/Airtel Money, audit trail on every ledger change. Offline desktop edition used by 5 clients | Next.js · Electron · SQLite |
-| **DisasterMap Uganda API** | Production API ingesting weather and humanitarian alerts (ReliefWeb, WHO, FAO), serving partners via rate-limited API keys, with SMS/USSD/WhatsApp alerts | FastAPI · PostGIS · Redis |
-| **HireFlow ATS** | Applicant tracking system with a layered back end and tests | Next.js · FastAPI · PostgreSQL · pytest |
-| **Tiny POS** | Offline point-of-sale desktop app, used by 5 clients, no internet needed | Electron · SQLite |
-
-### 🛠️ In progress (public portfolio)
-
-- **`biometric-bridge`**: fingerprint (1:1 / 1:N) + face recognition toolkit with a mock scanner, liveness checks and privacy docs
-- **`clinic-insights`**: health-data reporting and dashboards on synthetic data
-- **`identihealth`**: patient registry with biometric lookup, FHIR storage and analytics
-
----
-
-### 🧰 Tech stack
-
-**Front end**<br/>
-<a href="https://skillicons.dev"><img src="https://skillicons.dev/icons?i=ts,js,react,nextjs,tailwind,electron,html,css,figma&perline=9" alt="Front-end stack"/></a>
-
-**Back end**<br/>
-<a href="https://skillicons.dev"><img src="https://skillicons.dev/icons?i=python,fastapi,flask,java,spring,nodejs,php,cs,dotnet&perline=9" alt="Back-end stack"/></a>
-
-**Data**<br/>
-<a href="https://skillicons.dev"><img src="https://skillicons.dev/icons?i=postgres,mysql,sqlite,redis,supabase&perline=9" alt="Databases"/></a>
-
-**DevOps and cloud**<br/>
-<a href="https://skillicons.dev"><img src="https://skillicons.dev/icons?i=docker,kubernetes,githubactions,linux,git,github,vercel,prometheus,grafana&perline=9" alt="DevOps stack"/></a>
-
-**Health, identity and reporting**<br/>
-![OpenMRS](https://img.shields.io/badge/OpenMRS-F26522?style=for-the-badge&logoColor=white)
-![FHIR R4](https://img.shields.io/badge/FHIR_R4-E33022?style=for-the-badge&logoColor=white)
-![Keycloak](https://img.shields.io/badge/Keycloak-4D4D4D?style=for-the-badge&logo=keycloak&logoColor=white)
-![Metabase](https://img.shields.io/badge/Metabase-509EE3?style=for-the-badge&logo=metabase&logoColor=white)
-![Biometrics](https://img.shields.io/badge/Biometrics-Fingerprint_ID-6f42c1?style=for-the-badge)
-![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
-![pytest](https://img.shields.io/badge/pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
-
----
-
-### 📊 GitHub stats
 
 <p align="center">
-  <img height="165" src="https://github-readme-stats.vercel.app/api?username=KwikirizaDan&show_icons=true&count_private=true&include_all_commits=true&theme=tokyonight&hide_border=true" alt="GitHub stats"/>
-  <img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=KwikirizaDan&layout=compact&langs_count=8&theme=tokyonight&hide_border=true" alt="Top languages"/>
-</p>
-<p align="center">
-  <img src="https://streak-stats.demolab.com?user=KwikirizaDan&theme=tokyonight&hide_border=true" alt="GitHub streak"/>
+<img src="./assets/sec-stack.svg" width="100%" align="top" alt="Tech stack">
+<img src="./assets/stack.svg" width="100%" align="top" alt="Tech stack: TypeScript, React, Next.js, Python, FastAPI, Java, Spring, PostgreSQL, Redis, Docker, Kubernetes, OpenMRS, FHIR R4, Keycloak and more.">
+<img src="./assets/footer.svg" width="100%" align="top" alt="Connection closed.">
 </p>
 
----
-
-### 🤝 How I work
-
-- Ship end to end: requirements → data model → UI → tests → deployment → docs
-- **Reports before forms:** I design how the data will be analysed before I build how it's captured
-- AI-assisted development (Claude Code) with every line reviewed for quality, security and licensing
-- Comfortable working async with clear written communication
-
-<p align="center"><i>Open to remote full-stack, health-tech and identity/biometrics roles. Let's talk.</i></p>
+<!-- Generated by tools/profile/generate.py: edit that file, not this one. -->

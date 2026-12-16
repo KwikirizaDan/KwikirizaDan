@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="320" viewBox="0 0 880 320" role="img"><title>Kwikiriza Dan: Full-Stack Engineer · Health Data &amp; Biometric Identity</title><style>text{font-family:'JetBrains Mono','Cascadia Code','Fira Code',Consolas,Menlo,monospace;}@media (prefers-reduced-motion: reduce){*{animation:none!important;}}
+.type{animation:type 1.4s steps(8) .3s both;}@keyframes type{from{width:0}to{width:110px}}
+.f1{opacity:0;animation:fade .8s ease 1.7s forwards;}.f2{opacity:0;animation:fade .8s ease 2.2s forwards;}
+.f3{opacity:0;animation:fade .8s ease 2.7s forwards;}@keyframes fade{to{opacity:1}}
+.cursor{animation:blink 1s step-end infinite;}@keyframes blink{50%{opacity:0}}
+.ecg{stroke-dasharray:1100;stroke-dashoffset:1100;animation:beat 3.4s linear infinite;}
+@keyframes beat{to{stroke-dashoffset:-1100}}
+.scan{animation:scan 2.4s ease-in-out infinite alternate;}@keyframes scan{to{transform:translateY(122px)}}
+.dot{animation:pulse 1.6s ease-in-out infinite;}@keyframes pulse{50%{opacity:.3}}
+.ring{animation:ring 3s ease-in-out infinite;}@keyframes ring{50%{stroke-opacity:.25}}
+</style><defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#062a30"/></linearGradient>
+ <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dd4bf" stop-opacity="0"/><stop offset=".8" stop-color="#2dd4bf" stop-opacity=".3"/><stop offset="1" stop-color="#2dd4bf" stop-opacity=".95"/></linearGradient>
+ <filter id="glow" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <clipPath id="tc"><rect class="type" x="44" y="60" width="0" height="28"/></clipPath>
+ <clipPath id="fp"><rect x="-66" y="-78" width="132" height="152" rx="16"/></clipPath>
+</defs>
+<rect x="1" y="1" width="878" height="318" rx="14" fill="url(#bg)" stroke="#1e293b"/>
+<circle cx="26" cy="24" r="6" fill="#ef4444"/><circle cx="46" cy="24" r="6" fill="#f59e0b"/><circle cx="66" cy="24" r="6" fill="#22c55e"/>
+<text x="440" y="29" fill="#475569" font-size="13" text-anchor="middle">dan@kampala: ~/profile</text>
+<line x1="1" y1="44" x2="879" y2="44" stroke="#1e293b"/>
+<g clip-path="url(#tc)"><text x="46" y="80" fill="#2dd4bf" font-size="17">$ whoami</text></g>
+<text class="f1" x="44" y="132" fill="#e2e8f0" font-size="44" font-weight="800">Kwikiriza Dan<tspan class="cursor" fill="#2dd4bf">_</tspan></text>
+<text class="f2" x="46" y="166" fill="#38bdf8" font-size="16" font-weight="600">Full-Stack Engineer · Health Data &amp; Biometric Identity</text>
+<text class="f2" x="46" y="192" fill="#94a3b8" font-size="13">OpenMRS · FHIR R4 · Next.js · FastAPI · PostgreSQL · Docker</text>
+<g class="f3">
+ <rect x="44" y="208" width="214" height="28" rx="14" fill="#052e2b" stroke="#115e59"/>
+ <circle class="dot" cx="62" cy="222" r="5" fill="#22c55e"/>
+ <text x="76" y="227" fill="#99f6e4" font-size="13">open to remote roles</text>
+ <text x="274" y="227" fill="#94a3b8" font-size="13">Kampala, Uganda · UTC+3</text>
+</g>
+<path class="ecg" d="M-10,282 L110,282 L118,274 L126,282 L146,282 L154,292 L164,246 L174,306 L182,282 L206,282 L220,272 L236,282 L290,282 L290,282 L410,282 L418,274 L426,282 L446,282 L454,292 L464,246 L474,306 L482,282 L506,282 L520,272 L536,282 L590,282 L590,282 L710,282 L718,274 L726,282 L746,282 L754,292 L764,246 L774,306 L782,282 L806,282 L820,272 L836,282 L890,282 L890,282 L1010,282 L1018,274 L1026,282 L1046,282 L1054,292 L1064,246 L1074,306 L1082,282 L1106,282 L1120,272 L1136,282 L1190,282" fill="none" stroke="#2dd4bf" stroke-width="2.4" stroke-linejoin="round" filter="url(#glow)"/>
+<g transform="translate(764,148)">
+ <rect x="-66" y="-78" width="132" height="152" rx="16" fill="#071019" stroke="#1e293b"/>
+ <g clip-path="url(#fp)"><ellipse class="ring" style="animation-delay:0.0s" cx="0" cy="4" rx="7.0" ry="10" fill="none" stroke="#2dd4bf" stroke-opacity="0.95" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="26 7" transform="rotate(0 0 4)"/><ellipse class="ring" style="animation-delay:0.2s" cx="0" cy="4" rx="13.5" ry="18" fill="none" stroke="#2dd4bf" stroke-opacity="0.87" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="44 10" transform="rotate(11 0 4)"/><ellipse class="ring" style="animation-delay:0.4s" cx="0" cy="4" rx="20.0" ry="26" fill="none" stroke="#2dd4bf" stroke-opacity="0.79" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="62 13" transform="rotate(22 0 4)"/><ellipse class="ring" style="animation-delay:0.6s" cx="0" cy="4" rx="26.5" ry="34" fill="none" stroke="#2dd4bf" stroke-opacity="0.71" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="80 16" transform="rotate(33 0 4)"/><ellipse class="ring" style="animation-delay:0.8s" cx="0" cy="4" rx="33.0" ry="42" fill="none" stroke="#2dd4bf" stroke-opacity="0.63" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="98 19" transform="rotate(44 0 4)"/><ellipse class="ring" style="animation-delay:1.0s" cx="0" cy="4" rx="39.5" ry="50" fill="none" stroke="#2dd4bf" stroke-opacity="0.55" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="116 22" transform="rotate(55 0 4)"/><ellipse class="ring" style="animation-delay:1.2s" cx="0" cy="4" rx="46.0" ry="58" fill="none" stroke="#2dd4bf" stroke-opacity="0.47" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="134 25" transform="rotate(66 0 4)"/><rect class="scan" x="-66" y="-78" width="132" height="34" fill="url(#sg)"/></g>
+ <text x="0" y="98" fill="#94a3b8" font-size="11" text-anchor="middle">1:N match · 98.7%</text>
+</g></svg>
