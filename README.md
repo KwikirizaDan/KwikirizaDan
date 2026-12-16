@@ -1,24 +1,17 @@
 <p align="center">
-<img src="./assets/header.svg" width="100%" align="top" alt="Kwikiriza Dan: Full-Stack Engineer · Health Data & Biometric Identity. OpenMRS · FHIR R4 · Next.js · FastAPI · PostgreSQL · Docker. Kampala, Uganda · UTC+3. Open to remote roles.">
+<img src="./assets/header.svg" width="100%" align="top" alt="Kwikiriza Dan: full-stack engineer, health data and biometric identity. OpenMRS, FHIR R4, Next.js, FastAPI, PostgreSQL. Building hospital systems in Uganda at Global Surgical Initiatives.">
 <img src="./assets/sec-links.svg" width="100%" align="top" alt="Links">
-<a href="mailto:kwikirizadan55@gmail.com"><img src="./assets/links/email.svg" width="20%" align="top" alt="Email"></a><a href="https://www.linkedin.com/in/kwikiriza-dan-105819221/"><img src="./assets/links/linkedin.svg" width="20%" align="top" alt="LinkedIn"></a><a href="https://skolia-omega.vercel.app"><img src="./assets/links/skolia.svg" width="20%" align="top" alt="Skolia live demo"></a><a href="https://lendwel.vercel.app"><img src="./assets/links/lendwell.svg" width="20%" align="top" alt="LendWell live demo"></a><a href="https://github.com/KwikirizaDan/ats-docs-generator"><img src="./assets/links/ats.svg" width="20%" align="top" alt="ATS Docs Generator repo"></a>
-<img src="./assets/sec-stats.svg" width="100%" align="top" alt="Activity">
-<img src="./assets/stats.svg" width="100%" align="top" alt="134 contributions this year, 19 repositories, 25 pull requests, longest streak 3 days, 10 paying clients, on GitHub since 2023.">
-<img src="./assets/city.svg" width="100%" align="top" alt="Contribution city: an isometric night skyline with one building per day of the last year.">
+<a href="https://www.linkedin.com/in/kwikiriza-dan-105819221/"><img src="./assets/links/linkedin.svg" width="25%" align="top" alt="LinkedIn: in/kwikiriza-dan-10"></a><a href="https://skolia-omega.vercel.app"><img src="./assets/links/skolia.svg" width="25%" align="top" alt="Skolia: live demo"></a><a href="https://lendwel.vercel.app"><img src="./assets/links/lendwell.svg" width="25%" align="top" alt="LendWell: live demo"></a><a href="https://github.com/KwikirizaDan/ats-docs-generator"><img src="./assets/links/ats.svg" width="25%" align="top" alt="ATS Gen: open source"></a>
+<img src="./assets/sec-stats.svg" width="100%" align="top" alt="Stats">
+<img src="./assets/stats.svg" width="100%" align="top" alt="134 contributions in the last year, 19 repositories, 25 pull requests, longest streak 3 days, 10 paying clients, member since Jan 2023.">
+<img src="./assets/sec-city.svg" width="100%" align="top" alt="Contribution city">
+<img src="./assets/city.svg" width="100%" align="top" alt="Contribution city: an isometric night skyline, one building per day of the last year.">
 <img src="./assets/sec-projects.svg" width="100%" align="top" alt="Projects">
-<a href="https://skolia-omega.vercel.app"><img src="./assets/card-skolia.svg" width="50%" align="top" alt="Skolia: School management system with 15+ modules: students, finance, HR, library, boarding and transport. Parent portal, generated report cards and a WhatsApp AI assistant for parents."></a><a href="https://lendwel.vercel.app"><img src="./assets/card-lendwell.svg" width="50%" align="top" alt="LendWell: SACCO platform for savings, loans and fines. 3 interest modes, a 5-step loan workflow, MTN MoMo / Airtel Money, and an audit trail on every ledger change. Offline desktop edition."></a>
-<img src="./assets/card-emr.svg" width="50%" align="top" alt="Hospital EMR · GSI: EMR across 6 service points: 8 custom OpenMRS modules (theatre, peri-op, consent, fingerprint ID, audit), a FHIR R4 gateway, Keycloak SSO, Metabase reporting and Docker deploys. Private code."><a href="https://github.com/KwikirizaDan/ats-docs-generator"><img src="./assets/card-ats.svg" width="50%" align="top" alt="ATS Docs Generator: API that turns CV data into ATS-friendly PDF, DOCX and HTML. Gemini extracts uploaded CVs and drafts cover letters. Telegram bot wizard, Make.com ready."></a>
-<img src="./assets/card-disastermap.svg" width="50%" align="top" alt="DisasterMap Uganda API: Ingests weather and humanitarian alerts (ReliefWeb, WHO, FAO) and serves partners through rate-limited API keys, with SMS, USSD and WhatsApp alerts."><img src="./assets/card-biometric.svg" width="50%" align="top" alt="biometric-bridge: Fingerprint (1:1 / 1:N) and face recognition toolkit with a mock scanner, liveness checks, score fusion and privacy-by-design docs. Coming soon.">
-</p>
-
-<p align="center">
-<a href="https://skolia-omega.vercel.app"><img src="./assets/skolia-login.png" width="49%" alt="Skolia sign-in screen"></a>
-<a href="https://lendwel.vercel.app"><img src="./assets/lendwell-login.png" width="49%" alt="LendWell sign-in screen"></a>
-</p>
-
-<p align="center">
-<img src="./assets/sec-stack.svg" width="100%" align="top" alt="Tech stack">
-<img src="./assets/stack.svg" width="100%" align="top" alt="Tech stack: TypeScript, React, Next.js, Python, FastAPI, Java, Spring, PostgreSQL, Redis, Docker, Kubernetes, OpenMRS, FHIR R4, Keycloak and more.">
+<a href="https://skolia-omega.vercel.app"><img src="./assets/card-skolia.svg" width="50%" align="top" alt="Skolia: School management system: 15+ modules, parent portal, generated report cards and a WhatsApp AI assistant."></a><a href="https://lendwel.vercel.app"><img src="./assets/card-lendwell.svg" width="50%" align="top" alt="LendWell: SACCO savings and loans with MTN MoMo / Airtel Money and an audit trail on every ledger change."></a>
+<img src="./assets/card-emr.svg" width="50%" align="top" alt="Hospital EMR: 6 service points, 8 custom OpenMRS modules (theatre, consent, fingerprint ID, audit), FHIR gateway, SSO."><a href="https://github.com/KwikirizaDan/ats-docs-generator"><img src="./assets/card-ats.svg" width="50%" align="top" alt="ATS Docs Generator: CV data to ATS-friendly PDF/DOCX. Gemini CV extraction, tailored cover letters, Telegram bot wizard."></a>
+<img src="./assets/card-disastermap.svg" width="50%" align="top" alt="DisasterMap API: Weather and humanitarian alerts (ReliefWeb, WHO, FAO) served to partners, with SMS, USSD and WhatsApp."><img src="./assets/card-biometric.svg" width="50%" align="top" alt="biometric-bridge: Fingerprint 1:1 / 1:N and face recognition toolkit: mock scanner, liveness, score fusion, privacy docs.">
+<img src="./assets/sec-stack.svg" width="100%" align="top" alt="Stack">
+<img src="./assets/stack.svg" width="100%" align="top" alt="Stack: TypeScript, Python, Java, Next.js, React, FastAPI, Spring Boot, PostgreSQL, Redis, Docker, Kubernetes, OpenMRS, FHIR R4, Keycloak, Metabase and more.">
 <img src="./assets/footer.svg" width="100%" align="top" alt="Connection closed.">
 </p>
 

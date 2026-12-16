@@ -2,6 +2,8 @@
 
 Fetches GitHub data, then renders the animated SVGs in assets/ that README.md shows.
 GitHub strips JavaScript from READMEs, so every animation here is CSS inside SVG.
+The SVGs stack into one continuous terminal "screen": every image draws its own slice
+of the frame (side borders, grid, corner brackets), so they line up edge to edge.
 
 Usage:  python tools/profile/generate.py            (fetch + render)
         python tools/profile/generate.py --offline  (render from saved data)
@@ -13,7 +15,6 @@ Settings (environment variables; in GitHub: Settings > Secrets and variables > A
 """
 from __future__ import annotations
 
-import base64
 import datetime as dt
 import json
 import os
@@ -27,85 +28,64 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "assets"
 DATA = ROOT / "tools" / "profile" / "data.json"
-ICON_CACHE = ROOT / "tools" / "profile" / "icons"
 
-# ── Profile content (edit here) ──────────────────────────────────────────────
+# ── Content (edit here) ──────────────────────────────────────────────────────
 LOGIN = "KwikirizaDan"
-NAME = "Kwikiriza Dan"
-ROLE = "Full-Stack Engineer · Health Data & Biometric Identity"
-STACK_LINE = "OpenMRS · FHIR R4 · Next.js · FastAPI · PostgreSQL · Docker"
-LOCATION = "Kampala, Uganda · UTC+3"
+NAME = "KWIKIRIZA DAN"
+NODE = "SYS://BINARYLABS // NODE:DAN"
+STATUS = "ONLINE · OPEN TO REMOTE WORK"
+INTRO = [
+    ("full-stack engineer · health data & biometric identity", ""),
+    ("openmrs · fhir r4 · next.js · fastapi · postgresql", ""),
+    ("hospital emr @ ", "GLOBAL SURGICAL INITIATIVES"),
+]
 EMAIL = os.environ.get("PROFILE_EMAIL", "").strip()
 LINKEDIN = os.environ.get("PROFILE_LINKEDIN", "").strip()
 
 PROJECTS = [
-    {
-        "slug": "skolia", "title": "Skolia", "tag": "LIVE", "color": "#f5c518",
-        "url": "https://skolia-omega.vercel.app",
-        "desc": "School management system with 15+ modules: students, finance, HR, "
-                "library, boarding and transport. Parent portal, generated report "
-                "cards and a WhatsApp AI assistant for parents.",
-        "tech": ["Next.js", "TypeScript", "PostgreSQL"],
-    },
-    {
-        "slug": "lendwell", "title": "LendWell", "tag": "LIVE · 5 SACCOs", "color": "#22c55e",
-        "url": "https://lendwel.vercel.app",
-        "desc": "SACCO platform for savings, loans and fines. 3 interest modes, a "
-                "5-step loan workflow, MTN MoMo / Airtel Money, and an audit trail on "
-                "every ledger change. Offline desktop edition.",
-        "tech": ["Next.js", "Electron", "SQLite"],
-    },
-    {
-        "slug": "emr", "title": "Hospital EMR · GSI", "tag": "PRODUCTION", "color": "#38bdf8",
-        "url": "",
-        "desc": "EMR across 6 service points: 8 custom OpenMRS modules (theatre, "
-                "peri-op, consent, fingerprint ID, audit), a FHIR R4 gateway, Keycloak "
-                "SSO, Metabase reporting and Docker deploys. Private code.",
-        "tech": ["OpenMRS", "Java", "Next.js", "FastAPI"],
-    },
-    {
-        "slug": "ats", "title": "ATS Docs Generator", "tag": "OPEN SOURCE", "color": "#a78bfa",
-        "url": "https://github.com/KwikirizaDan/ats-docs-generator",
-        "desc": "API that turns CV data into ATS-friendly PDF, DOCX and HTML. Gemini "
-                "extracts uploaded CVs and drafts cover letters. Telegram bot wizard, "
-                "Make.com ready.",
-        "tech": ["Next.js", "TypeScript", "Gemini", "Puppeteer"],
-    },
-    {
-        "slug": "disastermap", "title": "DisasterMap Uganda API", "tag": "PRODUCTION", "color": "#f97316",
-        "url": "",
-        "desc": "Ingests weather and humanitarian alerts (ReliefWeb, WHO, FAO) and "
-                "serves partners through rate-limited API keys, with SMS, USSD and "
-                "WhatsApp alerts.",
-        "tech": ["FastAPI", "PostGIS", "Redis"],
-    },
-    {
-        "slug": "biometric", "title": "biometric-bridge", "tag": "BUILDING", "color": "#2dd4bf",
-        "url": "",
-        "desc": "Fingerprint (1:1 / 1:N) and face recognition toolkit with a mock "
-                "scanner, liveness checks, score fusion and privacy-by-design docs. "
-                "Coming soon.",
-        "tech": ["SourceAFIS", "pgvector", "Next.js"],
-    },
+    {"slug": "skolia", "title": "Skolia", "badge": "LIVE", "url": "https://skolia-omega.vercel.app",
+     "desc": "School management system: 15+ modules, parent portal, generated report cards and a WhatsApp AI assistant.",
+     "tech": "Next.js · TypeScript · PostgreSQL", "note": "live demo"},
+    {"slug": "lendwell", "title": "LendWell", "badge": "LIVE · 5 SACCOS", "url": "https://lendwel.vercel.app",
+     "desc": "SACCO savings and loans with MTN MoMo / Airtel Money and an audit trail on every ledger change.",
+     "tech": "Next.js · Electron · SQLite", "note": "live demo"},
+    {"slug": "emr", "title": "Hospital EMR", "badge": "PRODUCTION", "url": "",
+     "desc": "6 service points, 8 custom OpenMRS modules (theatre, consent, fingerprint ID, audit), FHIR gateway, SSO.",
+     "tech": "OpenMRS · Java · Next.js · FastAPI", "note": "private"},
+    {"slug": "ats", "title": "ATS Docs Generator", "badge": "OPEN SOURCE",
+     "url": "https://github.com/KwikirizaDan/ats-docs-generator",
+     "desc": "CV data to ATS-friendly PDF/DOCX. Gemini CV extraction, tailored cover letters, Telegram bot wizard.",
+     "tech": "Next.js · Gemini · Puppeteer", "note": "repo"},
+    {"slug": "disastermap", "title": "DisasterMap API", "badge": "PRODUCTION", "url": "",
+     "desc": "Weather and humanitarian alerts (ReliefWeb, WHO, FAO) served to partners, with SMS, USSD and WhatsApp.",
+     "tech": "FastAPI · PostGIS · Redis", "note": "private"},
+    {"slug": "biometric", "title": "biometric-bridge", "badge": "BUILDING", "url": "",
+     "desc": "Fingerprint 1:1 / 1:N and face recognition toolkit: mock scanner, liveness, score fusion, privacy docs.",
+     "tech": "SourceAFIS · pgvector · Next.js", "note": "coming soon"},
 ]
 
-STACK = [  # (row label, skillicons ids, extra text chips)
-    ("frontend", ["ts", "js", "react", "nextjs", "tailwind", "electron", "html", "css", "figma"], []),
-    ("backend", ["python", "fastapi", "flask", "java", "spring", "nodejs", "php", "cs", "dotnet"], []),
-    ("data", ["postgres", "mysql", "sqlite", "redis", "supabase"], ["Metabase", "PostGIS"]),
-    ("devops", ["docker", "kubernetes", "githubactions", "linux", "git", "vercel", "prometheus", "grafana"], []),
-    ("health/identity", [], ["OpenMRS", "FHIR R4", "Keycloak SSO", "OAuth 2.0 / OIDC", "SourceAFIS", "Fingerprint ID"]),
-    ("quality/ai", [], ["Playwright", "pytest", "Jest", "n8n", "Claude Code"]),
+STACK = [
+    ("languages", ["TypeScript", "JavaScript", "Python", "Java", "C#", "PHP"]),
+    ("frameworks", ["Next.js", "React", "FastAPI", "Flask", "Spring Boot", "Electron"]),
+    ("databases", ["PostgreSQL", "MySQL", "SQLite", "Redis", "PostGIS", "Supabase"]),
+    ("devops", ["Docker", "Kubernetes", "GitHub Actions", "Linux", "Prometheus", "Grafana"]),
+    ("deploy", ["Dokploy", "Coolify", "Portainer", "Docker Compose", "Vercel", "Linux VPS"]),
+    ("health / id", ["OpenMRS", "FHIR R4", "Keycloak", "OAuth / OIDC", "SourceAFIS"]),
+    ("data / ai", ["Metabase", "SQL reporting", "n8n", "Gemini API", "Claude Code"]),
 ]
 
-# ── Theme ────────────────────────────────────────────────────────────────────
-FONT = "'JetBrains Mono','Cascadia Code','Fira Code',Consolas,Menlo,monospace"
-BG, PANEL, BORDER = "#0b1220", "#0f172a", "#1e293b"
-TEXT, DIM, FAINT = "#e2e8f0", "#94a3b8", "#475569"
-TEAL, BLUE, AMBER, GREEN = "#2dd4bf", "#38bdf8", "#fbbf24", "#22c55e"
+# ── Design system ────────────────────────────────────────────────────────────
+FONT = "'JetBrains Mono','Cascadia Code','Fira Code',Consolas,Menlo,'DejaVu Sans Mono',monospace"
+BG, GRID = "#05090f", "#0b1722"
+ACC, ACC_HI, ACC_LO = "#22d3ee", "#a5f3fc", "#0e7490"
+TEXT, DIM, FAINT = "#d7e3ea", "#7b8d9c", "#344453"
+GREEN, PINK, AMBER = "#4ade80", "#f472b6", "#fbbf24"
 W = 880
+BL, BR = 12, W - 12          # frame border x (global)
+CL, CR = 40, W - 40          # content edges (global)
 
 BASE_CSS = (f"text{{font-family:{FONT};}}"
+            ".cur{animation:blink 1s step-end infinite;}@keyframes blink{50%{opacity:0}}"
             "@media (prefers-reduced-motion: reduce){*{animation:none!important;}}")
 
 
@@ -115,8 +95,41 @@ def svg(width: int, height: int, body: str, css: str = "", title: str = "") -> s
             f"<style>{BASE_CSS}{css}</style>{body}</svg>\n")
 
 
-def panel(width: int, height: int) -> str:
-    return f'<rect x="1" y="1" width="{width-2}" height="{height-2}" rx="14" fill="{PANEL}" stroke="{BORDER}"/>'
+def frame(width: int, height: int, x0: int = 0, top: bool = False, bottom: bool = False) -> str:
+    """Background, grid and this slice of the frame. x0 = slice's global x offset."""
+    off = -(x0 % 24)
+    out = [f'<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse" '
+           f'patternTransform="translate({off} 0)"><path d="M24 0H0V24" fill="none" stroke="{GRID}" stroke-width="1"/></pattern>'
+           f'<filter id="fglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter></defs>',
+           f'<rect width="{width}" height="{height}" fill="{BG}"/>',
+           f'<rect width="{width}" height="{height}" fill="url(#grid)" opacity=".55"/>']
+    y1 = 12 if top else 0
+    y2 = height - 12 if bottom else height
+    for gx in (BL, BR):
+        lx = gx - x0
+        if 0 <= lx <= width:
+            out.append(f'<line x1="{lx}" y1="{y1}" x2="{lx}" y2="{y2}" stroke="{ACC}" stroke-width="2" opacity=".35" filter="url(#fglow)"/>'
+                       f'<line x1="{lx}" y1="{y1}" x2="{lx}" y2="{y2}" stroke="{ACC_LO}" stroke-width="1.2"/>')
+    for flag, y, d in ((top, 12, 1), (bottom, height - 12, -1)):
+        if not flag:
+            continue
+        out.append(f'<line x1="{BL - x0}" y1="{y}" x2="{BR - x0}" y2="{y}" stroke="{ACC_LO}" stroke-width="1.2"/>')
+        yb = y - d * 8
+        for gx, sx in ((BL - 8, 1), (BR + 8, -1)):
+            lx = gx - x0
+            out.append(f'<path d="M{lx},{yb + d * 22} V{yb} H{lx + sx * 22}" fill="none" stroke="{ACC}" stroke-width="2"/>')
+    return "".join(out)
+
+
+def notched(x: float, y: float, w: float, h: float, c: float = 10, stroke: str = ACC_LO, fill: str = "#071119") -> str:
+    """Sharp box with the top-right corner cut, plus a bright accent on that corner."""
+    return (f'<path d="M{x},{y} H{x+w-c} L{x+w},{y+c} V{y+h} H{x} Z" fill="{fill}" stroke="{stroke}" stroke-width="1"/>'
+            f'<path d="M{x+w-c-6},{y} H{x+w-c} L{x+w},{y+c} V{y+c+6}" fill="none" stroke="{ACC}" stroke-width="1.6"/>')
+
+
+def label(x: float, y: float, text: str, color: str = DIM, size: int = 9, anchor: str = "start") -> str:
+    return (f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" letter-spacing="1.6" '
+            f'text-anchor="{anchor}">{escape(text.upper())}</text>')
 
 
 def wrap(text: str, width: int) -> list[str]:
@@ -163,9 +176,7 @@ def fetch() -> dict:
     )
     with urllib.request.urlopen(req, timeout=60) as r:
         user = json.load(r)["data"]["user"]
-
     cal = user["contributionsCollection"]["contributionCalendar"]
-    days = [d for w in cal["weeks"] for d in w["contributionDays"]]
     langs: dict[str, list] = {}
     for repo in user["repositories"]["nodes"]:
         for e in repo["languages"]["edges"]:
@@ -173,20 +184,13 @@ def fetch() -> dict:
             langs.setdefault(n["name"], [0, n["color"] or FAINT])[0] += e["size"]
     top = sorted(langs.items(), key=lambda kv: -kv[1][0])[:6]
     total = sum(v[0] for _, v in top) or 1
-
-    longest = cur = 0
-    for d in days:
-        cur = cur + 1 if d["contributionCount"] else 0
-        longest = max(longest, cur)
-
     data = {
         "updated": dt.date.today().isoformat(),
-        "since": user["createdAt"][:4],
+        "created": user["createdAt"][:10],
         "followers": user["followers"]["totalCount"],
         "prs": user["pullRequests"]["totalCount"],
         "repos": user["repositories"]["totalCount"],
         "year_total": cal["totalContributions"],
-        "longest": longest,
         "langs": [{"name": k, "pct": round(v[0] * 100 / total, 1), "color": v[1]} for k, v in top],
         "weeks": cal["weeks"],
     }
@@ -194,25 +198,32 @@ def fetch() -> dict:
     return data
 
 
-def icon(name: str) -> str:
-    """Skill icon as a data URI (SVG images can't load external files), cached locally."""
-    ICON_CACHE.mkdir(parents=True, exist_ok=True)
-    path = ICON_CACHE / f"{name}.svg"
-    if not path.exists():
-        req = urllib.request.Request(f"https://skillicons.dev/icons?i={name}&theme=dark",
-                                     headers={"User-Agent": "profile-generator"})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            path.write_bytes(r.read())
-    return "data:image/svg+xml;base64," + base64.b64encode(path.read_bytes()).decode()
+def derived(d: dict) -> dict:
+    days = [x for w in d["weeks"] for x in w["contributionDays"]]
+    longest = cur = 0
+    for x in days:
+        cur = cur + 1 if x["contributionCount"] else 0
+        longest = max(longest, cur)
+    current = 0
+    for x in reversed(days):
+        if x["contributionCount"]:
+            current += 1
+        elif current or x is not days[-1]:
+            break
+    busiest = max(days, key=lambda x: x["contributionCount"]) if days else {"date": "", "contributionCount": 0}
+    created = d.get("created") or f'{d.get("since", "2023")}-01-01'
+    return {"days": days, "longest": longest, "current": current, "busiest": busiest,
+            "active": sum(1 for x in days if x["contributionCount"]),
+            "since": dt.date.fromisoformat(created).strftime("%b %Y")}
 
 
-# ── Building blocks ──────────────────────────────────────────────────────────
-BEAT = [(0, 0), (120, 0), (128, -8), (136, 0), (156, 0), (164, 10), (174, -36), (184, 24),
-        (192, 0), (216, 0), (230, -10), (246, 0), (300, 0)]
+# ── Header: system bar, whoami, face + fingerprint panels, ECG ───────────────
+BEAT = [(0, 0), (120, 0), (128, -7), (136, 0), (156, 0), (164, 9), (174, -32), (184, 22),
+        (192, 0), (216, 0), (230, -9), (246, 0), (300, 0)]
 
 
-def ecg_path(x0: float, y0: float, repeats: int, period: int = 300) -> str:
-    pts = [(x0 + x + i * period, y0 + y) for i in range(repeats) for x, y in BEAT]
+def ecg(x0: float, y0: float, repeats: int) -> str:
+    pts = [(x0 + x + i * 300, y0 + y) for i in range(repeats) for x, y in BEAT]
     return "M" + " L".join(f"{x:.0f},{y:.0f}" for x, y in pts)
 
 
@@ -223,249 +234,271 @@ FACE_MESH = [(0, 11), (11, 12), (12, 15), (15, 13), (13, 14), (14, 10), (12, 16)
              (19, 20), (20, 17), (17, 13), (16, 17), (15, 19), (3, 18), (7, 20), (1, 11), (9, 14), (5, 19)]
 
 
-def face_panel() -> str:
-    """Face recognition: landmarks, a mesh that draws itself, a scan line and a liveness tick."""
-    mesh = " ".join(f"M{FACE_LM[a][0]},{FACE_LM[a][1]} L{FACE_LM[b][0]},{FACE_LM[b][1]}" for a, b in FACE_MESH)
-    dots = "".join(f'<circle class="lm" style="animation-delay:{i*0.11:.2f}s" cx="{x}" cy="{y}" r="2.1" fill="{BLUE}"/>'
-                   for i, (x, y) in enumerate(FACE_LM))
-    brackets = "".join(
-        f'<path class="brk" d="M{sx*44},{sy*40+(-sy)*12} L{sx*44},{sy*40} L{sx*44+(-sx)*12},{sy*40}" '
-        f'fill="none" stroke="{BLUE}" stroke-width="2.4" stroke-linecap="round"/>'
-        for sx in (-1, 1) for sy in (-1, 1))
-    return f"""<g transform="translate(642,148)">
- <rect x="-66" y="-78" width="132" height="152" rx="16" fill="#071019" stroke="{BORDER}"/>
- <g clip-path="url(#fc)">
-  <ellipse cx="0" cy="8" rx="33" ry="44" fill="none" stroke="{BLUE}" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="4 4"/>
-  <path d="M-28,-30 Q0,-54 28,-30" fill="none" stroke="{BLUE}" stroke-opacity=".35" stroke-width="1.5"/>
-  <path class="mesh" d="{mesh}" fill="none" stroke="{BLUE}" stroke-opacity=".55" stroke-width="1"/>
-  {dots}{brackets}
-  <rect class="fscan" x="-66" y="-78" width="132" height="30" fill="url(#fg)"/>
- </g>
- <text x="0" y="98" fill="{DIM}" font-size="11" text-anchor="middle">face · liveness <tspan class="ok" fill="{GREEN}">✓</tspan></text>
-</g>"""
+def scan_panel(cx: float, cy: float, title: str, inner: str, caption: str, clip: str) -> str:
+    x, y, w, h = cx - 62, cy - 78, 124, 150
+    return (f'<g>{notched(x, y, w, h)}'
+            f'{label(x + 10, y + 16, title, ACC, 8)}'
+            f'<clipPath id="{clip}"><rect x="{x+1}" y="{y+22}" width="{w-2}" height="{h-23}"/></clipPath>'
+            f'<g clip-path="url(#{clip})"><g transform="translate({cx},{cy + 8})">{inner}</g>'
+            f'<rect class="scan" x="{x}" y="{y + 22}" width="{w}" height="26" fill="url(#beam)"/></g>'
+            f'{label(cx, y + h + 16, caption, DIM, 8, "middle")}</g>')
 
 
 def header() -> str:
-    css = """
-.type{animation:type 1.4s steps(8) .3s both;}@keyframes type{from{width:0}to{width:110px}}
-.f1{opacity:0;animation:fade .8s ease 1.7s forwards;}.f2{opacity:0;animation:fade .8s ease 2.2s forwards;}
-.f3{opacity:0;animation:fade .8s ease 2.7s forwards;}@keyframes fade{to{opacity:1}}
-.cursor{animation:blink 1s step-end infinite;}@keyframes blink{50%{opacity:0}}
-.ecg{stroke-dasharray:1100;stroke-dashoffset:1100;animation:beat 3.4s linear infinite;}
-@keyframes beat{to{stroke-dashoffset:-1100}}
-.scan{animation:scan 2.4s ease-in-out infinite alternate;}@keyframes scan{to{transform:translateY(122px)}}
-.dot{animation:pulse 1.6s ease-in-out infinite;}@keyframes pulse{50%{opacity:.3}}
-.ring{animation:ring 3s ease-in-out infinite;}@keyframes ring{50%{stroke-opacity:.25}}
-.fscan{animation:fscan 2.8s ease-in-out infinite alternate;}@keyframes fscan{to{transform:translateY(118px)}}
-.lm{animation:lm 2.4s ease-in-out infinite;}@keyframes lm{0%,100%{opacity:.25}50%{opacity:1}}
-.brk{animation:brk 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}@keyframes brk{50%{transform:scale(.9)}}
-.mesh{stroke-dasharray:400;stroke-dashoffset:400;animation:mesh 4s ease-in-out infinite;}@keyframes mesh{50%,100%{stroke-dashoffset:0}}
-.ok{opacity:0;animation:ok 4s ease-in-out infinite;}@keyframes ok{0%,55%{opacity:0}65%,100%{opacity:1}}
-"""
+    H = 360
+    css = (".type{animation:type 1.2s steps(8) .2s both;}@keyframes type{from{width:0}to{width:96px}}"
+           ".f1{opacity:0;animation:fade .7s ease 1.4s forwards;}.f2{opacity:0;animation:fade .7s ease 1.9s forwards;}"
+           ".f3{opacity:0;animation:fade .7s ease 2.3s forwards;}@keyframes fade{to{opacity:1}}"
+           ".on{animation:on 1.6s ease-in-out infinite;}@keyframes on{50%{opacity:.3}}"
+           ".scan{animation:scan 2.6s ease-in-out infinite alternate;}@keyframes scan{to{transform:translateY(100px)}}"
+           ".lm{animation:lm 2.4s ease-in-out infinite;}@keyframes lm{0%,100%{opacity:.25}50%{opacity:1}}"
+           ".mesh{stroke-dasharray:400;stroke-dashoffset:400;animation:mesh 4s ease-in-out infinite;}"
+           "@keyframes mesh{50%,100%{stroke-dashoffset:0}}"
+           ".ring{animation:ring 3s ease-in-out infinite;}@keyframes ring{50%{stroke-opacity:.25}}"
+           ".ok{opacity:0;animation:ok 4s ease-in-out infinite;}@keyframes ok{0%,55%{opacity:0}65%,100%{opacity:1}}"
+           ".ecg{stroke-dasharray:1100;stroke-dashoffset:1100;animation:beat 3.6s linear infinite;}"
+           "@keyframes beat{to{stroke-dashoffset:-1100}}")
+    mesh = " ".join(f"M{FACE_LM[a][0]},{FACE_LM[a][1]} L{FACE_LM[b][0]},{FACE_LM[b][1]}" for a, b in FACE_MESH)
+    dots = "".join(f'<circle class="lm" style="animation-delay:{i*0.11:.2f}s" cx="{x}" cy="{y}" r="1.9" fill="{ACC}"/>'
+                   for i, (x, y) in enumerate(FACE_LM))
+    face = (f'<ellipse cx="0" cy="8" rx="33" ry="44" fill="none" stroke="{ACC}" stroke-opacity=".3" stroke-dasharray="3 4"/>'
+            f'<path class="mesh" d="{mesh}" fill="none" stroke="{ACC}" stroke-opacity=".5" stroke-width="1"/>{dots}')
     ridges = "".join(
-        f'<ellipse class="ring" style="animation-delay:{i*0.2:.1f}s" cx="0" cy="4" rx="{7+i*6.5}" ry="{10+i*8}" '
-        f'fill="none" stroke="{TEAL}" stroke-opacity="{0.95-i*0.08:.2f}" stroke-width="2.2" '
-        f'stroke-linecap="round" stroke-dasharray="{26+i*18} {7+i*3}" transform="rotate({i*11} 0 4)"/>'
-        for i in range(7))
-    body = f"""<defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#062a30"/></linearGradient>
- <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{TEAL}" stop-opacity="0"/><stop offset=".8" stop-color="{TEAL}" stop-opacity=".3"/><stop offset="1" stop-color="{TEAL}" stop-opacity=".95"/></linearGradient>
- <filter id="glow" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <clipPath id="tc"><rect class="type" x="44" y="60" width="0" height="28"/></clipPath>
- <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{BLUE}" stop-opacity="0"/><stop offset=".8" stop-color="{BLUE}" stop-opacity=".25"/><stop offset="1" stop-color="{BLUE}" stop-opacity=".9"/></linearGradient>
- <clipPath id="fc"><rect x="-66" y="-78" width="132" height="152" rx="16"/></clipPath>
- <clipPath id="fp"><rect x="-66" y="-78" width="132" height="152" rx="16"/></clipPath>
+        f'<ellipse class="ring" style="animation-delay:{i*0.2:.1f}s" cx="0" cy="4" rx="{6+i*6}" ry="{9+i*7.5}" '
+        f'fill="none" stroke="{ACC}" stroke-opacity="{0.95-i*0.09:.2f}" stroke-width="1.8" stroke-linecap="round" '
+        f'stroke-dasharray="{24+i*17} {6+i*3}" transform="rotate({i*11} 0 4)"/>' for i in range(7))
+    intro = "".join(
+        f'<text x="{CL}" y="{196 + i*22}" font-size="13.5"><tspan fill="{ACC}">&gt;&gt; </tspan>'
+        f'<tspan fill="{TEXT}">{escape(a)}</tspan><tspan fill="{ACC}" font-weight="700">{escape(b)}</tspan></text>'
+        for i, (a, b) in enumerate(INTRO))
+    body = f"""{frame(W, H, top=True)}
+<defs>
+ <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{ACC}" stop-opacity="0"/><stop offset="1" stop-color="{ACC}" stop-opacity=".5"/></linearGradient>
+ <filter id="nglow" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <clipPath id="tc"><rect class="type" x="{CL}" y="74" width="0" height="24"/></clipPath>
+ <clipPath id="ecgc"><rect x="{CL}" y="270" width="{CR-CL}" height="80"/></clipPath>
 </defs>
-<rect x="1" y="1" width="{W-2}" height="318" rx="14" fill="url(#bg)" stroke="{BORDER}"/>
-<circle cx="26" cy="24" r="6" fill="#ef4444"/><circle cx="46" cy="24" r="6" fill="#f59e0b"/><circle cx="66" cy="24" r="6" fill="#22c55e"/>
-<text x="{W//2}" y="29" fill="{FAINT}" font-size="13" text-anchor="middle">dan@kampala: ~/profile</text>
-<line x1="1" y1="44" x2="{W-1}" y2="44" stroke="{BORDER}"/>
-<g clip-path="url(#tc)"><text x="46" y="80" fill="{TEAL}" font-size="17">$ whoami</text></g>
-<text class="f1" x="44" y="132" fill="{TEXT}" font-size="44" font-weight="800">{escape(NAME)}<tspan class="cursor" fill="{TEAL}">_</tspan></text>
-<text class="f2" x="46" y="166" fill="{BLUE}" font-size="16" font-weight="600">{escape(ROLE)}</text>
-<text class="f2" x="46" y="192" fill="{DIM}" font-size="13">{escape(STACK_LINE)}</text>
-<g class="f3">
- <rect x="44" y="208" width="214" height="28" rx="14" fill="#052e2b" stroke="#115e59"/>
- <circle class="dot" cx="62" cy="222" r="5" fill="{GREEN}"/>
- <text x="76" y="227" fill="#99f6e4" font-size="13">open to remote roles</text>
- <text x="274" y="227" fill="{DIM}" font-size="13">{escape(LOCATION)}</text>
-</g>
-<path class="ecg" d="{ecg_path(-10, 282, 4)}" fill="none" stroke="{TEAL}" stroke-width="2.4" stroke-linejoin="round" filter="url(#glow)"/>
-{face_panel()}
-<g transform="translate(786,148)">
- <rect x="-66" y="-78" width="132" height="152" rx="16" fill="#071019" stroke="{BORDER}"/>
- <g clip-path="url(#fp)">{ridges}<rect class="scan" x="-66" y="-78" width="132" height="34" fill="url(#sg)"/></g>
- <text x="0" y="98" fill="{DIM}" font-size="11" text-anchor="middle">1:N match · 98.7%</text>
-</g>"""
-    return svg(W, 320, body, css, f"{NAME}: {ROLE}")
+<rect x="{BL+10}" y="22" width="{BR-BL-20}" height="26" fill="#071119" stroke="{FAINT}" stroke-width="1"/>
+{label(BL+22, 39, NODE, ACC, 9)}
+<circle class="on" cx="{BR-224}" cy="35" r="3.5" fill="{GREEN}"/>
+{label(BR-22, 39, STATUS, DIM, 9, "end")}
+<g clip-path="url(#tc)"><text x="{CL}" y="92" fill="{DIM}" font-size="14">$ whoami</text></g>
+<text class="f1" x="{CL-2}" y="150" fill="{ACC_HI}" font-size="46" font-weight="800" letter-spacing="2" filter="url(#nglow)">{escape(NAME)}</text>
+<g class="f2">{intro}</g>
+<text class="f3" x="{CL}" y="284" fill="{ACC}" font-size="14">$ <tspan class="cur">█</tspan></text>
+{scan_panel(652, 168, "face id", face, "", "fc")}
+<text x="652" y="256" fill="{DIM}" font-size="8" letter-spacing="1.6" text-anchor="middle">LIVENESS <tspan class="ok" fill="{GREEN}">✓ PASS</tspan></text>
+{scan_panel(786, 168, "fingerprint", ridges, "1:N MATCH", "fpc")}
+<g clip-path="url(#ecgc)"><path class="ecg" d="{ecg(CL, 322, 3)}" fill="none" stroke="{ACC}" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/></g>
+"""
+    return svg(W, H, body, css, f"{NAME}: full-stack engineer, health data and biometric identity")
 
 
-def section(cmd: str, label: str) -> str:
-    body = (f'<text x="10" y="34" fill="{TEAL}" font-size="16">$ {escape(cmd)}</text>'
-            f'<text x="{10 + 9.6*(len(cmd)+2) + 18:.0f}" y="34" fill="{FAINT}" font-size="14"># {escape(label)}</text>'
-            f'<line x1="10" y1="50" x2="{W-10}" y2="50" stroke="{BORDER}"/>')
-    return svg(W, 60, body, title=label)
+# ── Section header: ~/name  // 0N  +  $ command ──────────────────────────────
+def section(name: str, num: int, cmd: str, comment: str = "") -> str:
+    H = 96
+    note = f'<tspan fill="{FAINT}"> # {escape(comment)}</tspan>' if comment else ""
+    body = (frame(W, H) +
+            f'<defs><linearGradient id="ul" x1="0" x2="1"><stop offset="0" stop-color="{ACC}"/>'
+            f'<stop offset=".35" stop-color="{ACC_LO}"/><stop offset="1" stop-color="{FAINT}"/></linearGradient></defs>'
+            f'<text x="{CL}" y="42" font-size="17" font-weight="800"><tspan fill="{ACC}">~/</tspan>'
+            f'<tspan fill="{TEXT}">{escape(name)}</tspan></text>'
+            f'<text x="{CR}" y="42" fill="{FAINT}" font-size="11" text-anchor="end">// {num:02d}</text>'
+            f'<rect x="{CL}" y="52" width="{CR-CL}" height="1.5" fill="url(#ul)"/>'
+            f'<text x="{CL}" y="82" font-size="13"><tspan fill="{ACC}">$ </tspan>'
+            f'<tspan fill="{TEXT}">{escape(cmd)}</tspan>{note}</text>')
+    return svg(W, H, body, title=f"~/{name}")
 
 
-def button(label: str, sub: str, color: str) -> str:
-    css = ".arr{animation:nudge 1.6s ease-in-out infinite;}@keyframes nudge{50%{transform:translateX(4px)}}"
-    body = (f'<g class="b"><rect x="4" y="4" width="212" height="64" rx="12" fill="{PANEL}" stroke="{color}" stroke-opacity=".55"/>'
-            f'<rect x="4" y="16" width="4" height="40" rx="2" fill="{color}"/>'
-            f'<text x="24" y="32" fill="{TEXT}" font-size="15" font-weight="700">{escape(label)}</text>'
-            f'<text x="24" y="52" fill="{DIM}" font-size="11">{escape(sub)}</text>'
-            f'<text class="arr" x="198" y="42" fill="{color}" font-size="18" text-anchor="end">→</text></g>')
-    return svg(220, 72, body, css, label)
+# ── Links: five buttons, each its own image so each is clickable ─────────────
+def link_buttons() -> list[tuple[str, str, str, str]]:
+    items = []
+    if EMAIL:
+        items.append(("email", "Email", "say hi", f"mailto:{EMAIL}"))
+    if LINKEDIN:
+        items.append(("linkedin", "LinkedIn", "in/" + LINKEDIN.rstrip("/").split("/")[-1][:16], LINKEDIN))
+    items += [("skolia", "Skolia", "live demo", "https://skolia-omega.vercel.app"),
+              ("lendwell", "LendWell", "live demo", "https://lendwel.vercel.app"),
+              ("ats", "ATS Gen", "open source", "https://github.com/KwikirizaDan/ats-docs-generator")]
+    return items[:5]
 
 
-def stats(d: dict) -> str:
-    tiles = [(str(d["year_total"]), "contributions / yr", TEAL), (str(d["repos"]), "repositories", BLUE),
-             (str(d["prs"]), "pull requests", AMBER), (f'{d["longest"]}d', "longest streak", GREEN),
-             ("10", "paying clients", "#a78bfa"), (d["since"], "on GitHub since", DIM)]
-    css = (".t{opacity:0;animation:up .6s ease forwards;}"
-           "@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
-           ".bar{transform-box:fill-box;transform-origin:left;animation:grow 1.2s ease .6s both;}"
+def button(i: int, n: int, title: str, sub: str) -> str:
+    sw, H = W / n, 74
+    x0 = i * sw
+    # boxes stay equal width and each sits inside its own slice (see README layout)
+    gap = max(12.0, (CR - CL - n * (sw - CL)) / max(n - 1, 1) + 1)
+    bw = (CR - CL - gap * (n - 1)) / n
+    gx = CL + i * (bw + gap)
+    x = gx - x0
+    css = ".arr{animation:nudge 1.8s ease-in-out infinite;}@keyframes nudge{50%{transform:translate(2px,-2px)}}"
+    body = (frame(int(sw), H, int(x0)) + notched(x, 10, bw, 48) +
+            f'<text x="{x+12}" y="32" fill="{ACC}" font-size="12.5" font-weight="700">{escape(title)}</text>'
+            f'<text x="{x+12}" y="48" fill="{DIM}" font-size="9.5">{escape(sub)}</text>'
+            f'<text class="arr" x="{x+bw-14}" y="36" fill="{ACC}" font-size="12" text-anchor="end">↗</text>')
+    return svg(int(sw), H, body, css, title)
+
+
+# ── Stats ────────────────────────────────────────────────────────────────────
+def stats(d: dict, x: dict) -> str:
+    H = 262
+    css = (".t{opacity:0;animation:up .5s ease forwards;}@keyframes up{from{opacity:0}to{opacity:1}}"
+           ".bar{transform-box:fill-box;transform-origin:left;animation:grow 1.2s ease .5s both;}"
            "@keyframes grow{from{transform:scaleX(0)}}")
-    out = [panel(W, 250)]
-    tw = (W - 48 - 5 * 12) / 6
-    for i, (val, lab, col) in enumerate(tiles):
-        x = 24 + i * (tw + 12)
-        out.append(f'<g class="t" style="animation-delay:{i*0.12:.2f}s">'
-                   f'<rect x="{x:.1f}" y="24" width="{tw:.1f}" height="92" rx="10" fill="{BG}" stroke="{BORDER}"/>'
-                   f'<text x="{x+tw/2:.1f}" y="70" fill="{col}" font-size="28" font-weight="800" text-anchor="middle">{escape(val)}</text>'
-                   f'<text x="{x+tw/2:.1f}" y="97" fill="{DIM}" font-size="11" text-anchor="middle">{escape(lab)}</text></g>')
-    out.append(f'<text x="24" y="150" fill="{DIM}" font-size="12">top languages · by code size</text>')
-    x, bw = 24.0, W - 48
+    tiles = [("contributions", str(d["year_total"]), "in the last 365 days"),
+             ("repositories", str(d["repos"]), "public + private"),
+             ("pull requests", str(d["prs"]), "all time"),
+             ("current streak", f'{x["current"]}d', f'longest: {x["longest"]} days')]
+    gap = 12
+    tw = (CR - CL - gap * 3) / 4
+    out = [frame(W, H)]
+    for i, (lab, val, sub) in enumerate(tiles):
+        tx = CL + i * (tw + gap)
+        out.append(f'<g class="t" style="animation-delay:{i*0.1:.1f}s">{notched(tx, 4, tw, 74)}'
+                   f'{label(tx+12, 20, lab)}'
+                   f'<text x="{tx+12}" y="50" fill="{ACC}" font-size="24" font-weight="800">{escape(val)}</text>'
+                   f'<text x="{tx+12}" y="67" fill="{FAINT}" font-size="9.5">{escape(sub)}</text></g>')
+    # leader-dot facts
+    lw = 330
+    out.append(notched(CL, 90, lw, 140))
+    facts = [("followers", str(d["followers"])), ("paying clients", "10"), ("live products", "2"),
+             ("active days", str(x["active"])), ("member since", x["since"])]
+    for i, (k, v) in enumerate(facts):
+        dots = "." * max(2, 18 - len(k))
+        out.append(f'<text x="{CL+14}" y="{116 + i*24}" font-size="12.5"><tspan fill="{ACC}">{escape(k)}</tspan>'
+                   f'<tspan fill="{FAINT}">{dots} </tspan><tspan fill="{TEXT}">{escape(v)}</tspan></text>')
+    # languages
+    rx, rw = CL + lw + gap, CR - CL - lw - gap
+    out.append(notched(rx, 90, rw, 140))
+    out.append(label(rx + 14, 110, "top languages"))
+    bx, bw = rx + 14, rw - 28
     out.append('<g class="bar">')
     for lang in d["langs"]:
         w = bw * lang["pct"] / 100
-        out.append(f'<rect x="{x:.1f}" y="162" width="{max(w-2, 1):.1f}" height="12" rx="3" fill="{lang["color"]}"/>')
-        x += w
+        out.append(f'<rect x="{bx:.1f}" y="120" width="{max(w-2, 1):.1f}" height="6" fill="{lang["color"]}"/>')
+        bx += w
     out.append("</g>")
-    lx = 24
-    for lang in d["langs"]:
-        label = f'{lang["name"]} {lang["pct"]:.0f}%'
-        out.append(f'<circle cx="{lx+5}" cy="203" r="5" fill="{lang["color"]}"/>'
-                   f'<text x="{lx+15}" y="207" fill="{TEXT}" font-size="12">{escape(label)}</text>')
-        lx += 26 + int(7.4 * len(label))
-    out.append(f'<text x="{W-24}" y="232" fill="{FAINT}" font-size="10" text-anchor="end">updated {d["updated"]}</text>')
-    return svg(W, 250, "".join(out), css, "GitHub stats")
+    for i, lang in enumerate(d["langs"][:6]):
+        col, row = i % 2, i // 2
+        lx = rx + 14 + col * (rw - 28) / 2
+        ly = 152 + row * 24
+        out.append(f'<rect x="{lx}" y="{ly-8}" width="8" height="8" fill="{lang["color"]}"/>'
+                   f'<text x="{lx+16}" y="{ly}" fill="{TEXT}" font-size="11.5">{escape(lang["name"])}</text>'
+                   f'<text x="{lx + (rw-28)/2 - 18}" y="{ly}" fill="{DIM}" font-size="11" text-anchor="end">{lang["pct"]:.1f}%</text>')
+    out.append(f'<text x="{CR}" y="252" fill="{FAINT}" font-size="9.5" text-anchor="end">// last sync {d["updated"]}</text>')
+    return svg(W, H, "".join(out), css, "Stats")
 
 
-def city(d: dict) -> str:
-    """Isometric night skyline: one building per day of the last year."""
-    days = [(wi, di, day["contributionCount"], day["date"])
-            for wi, w in enumerate(d["weeks"]) for di, day in enumerate(w["contributionDays"])]
-    peak = max((c for _, _, c, _ in days), default=0) or 1
-    busiest = max(days, key=lambda t: t[2]) if days else None
-    s, cos, sin = 11.0, 0.866, 0.5
-    ox, oy, H = 164, 118, 480
-    css = """
-.b{transform-box:fill-box;transform-origin:50% 100%;animation:rise 1.1s cubic-bezier(.2,.8,.2,1) both;}
-@keyframes rise{from{transform:scaleY(0)}}
-.star{animation:tw 3s ease-in-out infinite;}.win{animation:tw 4s ease-in-out infinite;}
-@keyframes tw{50%{opacity:.15}}
-"""
-    rnd = random.Random(7)
-    out = [f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="#060b16" stroke="{BORDER}"/>',
-           f'<text x="24" y="34" fill="{TEAL}" font-size="14">$ render --city contributions.json</text>']
-    for _ in range(80):
-        out.append(f'<circle class="star" cx="{rnd.randint(12, W-12)}" cy="{rnd.randint(50, 200)}" '
-                   f'r="{rnd.choice([0.6, 0.9, 1.2])}" fill="#cbd5e1" style="animation-delay:{rnd.random()*3:.2f}s"/>')
-    out.append(f'<circle cx="{W-92}" cy="78" r="22" fill="#fde68a" opacity=".9"/><circle cx="{W-82}" cy="72" r="20" fill="#060b16"/>')
-    pal = [("#1e293b", "#151f30", "#0f1726"), ("#115e59", "#0d4a46", "#093b38"),
-           ("#0f766e", "#0b5e58", "#084a45"), ("#14b8a6", "#0f9488", "#0b766c"), ("#5eead4", "#2dd4bf", "#14b8a6")]
+# ── Contribution city ────────────────────────────────────────────────────────
+def city(d: dict, x: dict) -> str:
+    H = 470
+    weeks = d["weeks"]
+    cells = [(wi, di, day["contributionCount"]) for wi, w in enumerate(weeks) for di, day in enumerate(w["contributionDays"])]
+    peak = max((c for *_, c in cells), default=0) or 1
+    s, cos, sin = 10.5, 0.866, 0.5
     hw, hh = s * cos, s * sin
-    for wi, di, c, _ in sorted(days, key=lambda t: (t[0] + t[1], t[0])):
-        lvl = 0 if c == 0 else min(4, 1 + int(3 * c / peak))
+    ox, oy = 150, 150
+    css = (".b{transform-box:fill-box;transform-origin:50% 100%;animation:rise 1.1s cubic-bezier(.2,.8,.2,1) both;}"
+           "@keyframes rise{from{transform:scaleY(0)}}"
+           ".tw{animation:tw 3.2s ease-in-out infinite;}@keyframes tw{50%{opacity:.15}}")
+    pal = [("#0d1a26", "#0a1520", "#08111a"), ("#1e3a8a", "#172e6e", "#102256"),
+           ("#1d4ed8", "#1a40b0", "#14318a"), ("#0ea5e9", "#0b86bf", "#086794"), ("#22d3ee", "#12b3cc", "#0b8ea3")]
+    rnd = random.Random(11)
+    out = [frame(W, H)]
+    for _ in range(70):
+        out.append(f'<circle class="tw" cx="{rnd.randint(CL, CR)}" cy="{rnd.randint(16, 170)}" r="{rnd.choice([.6, .9, 1.1])}" '
+                   f'fill="#cbd5e1" style="animation-delay:{rnd.random()*3:.1f}s"/>')
+    out.append(f'<circle cx="{CR-46}" cy="54" r="16" fill="#f1f5f9" opacity=".95"/><circle cx="{CR-39}" cy="49" r="15" fill="{BG}"/>'
+               f'<circle cx="{CR-46}" cy="54" r="26" fill="#f1f5f9" opacity=".05"/>')
+    for wi, di, c in sorted(cells, key=lambda t: (t[0] + t[1], t[0])):
+        lvl = 0 if c == 0 else min(4, 1 + int(3.2 * c / peak))
         top, left, right = pal[lvl]
-        h = 2.0 if c == 0 else 8 + 80 * (c / peak) ** 0.65
-        x = ox + (wi - di + 6) * hw
-        y = oy + (wi + di) * hh
-        g = (f'<polygon points="{x:.1f},{y-h:.1f} {x+hw:.1f},{y+hh-h:.1f} {x:.1f},{y+2*hh-h:.1f} {x-hw:.1f},{y+hh-h:.1f}" fill="{top}"/>'
-             f'<polygon points="{x-hw:.1f},{y+hh-h:.1f} {x:.1f},{y+2*hh-h:.1f} {x:.1f},{y+2*hh:.1f} {x-hw:.1f},{y+hh:.1f}" fill="{left}"/>'
-             f'<polygon points="{x:.1f},{y+2*hh-h:.1f} {x+hw:.1f},{y+hh-h:.1f} {x+hw:.1f},{y+hh:.1f} {x:.1f},{y+2*hh:.1f}" fill="{right}"/>')
-        for k in range(max(0, int(h // 13) - 1)):
-            wy = y + 2 * hh - h + 9 + k * 12
-            g += (f'<rect class="win" x="{x-hw/2-1:.1f}" y="{wy:.1f}" width="2" height="3" fill="#fde68a" '
-                  f'style="animation-delay:{rnd.random()*4:.1f}s"/>')
-        out.append(f'<g class="b" style="animation-delay:{wi*0.03:.2f}s">{g}</g>')
-    note = f'{d["year_total"]} contributions in the last year'
-    if busiest and busiest[2]:
-        note += f' · busiest day {busiest[3]} ({busiest[2]})'
-    out.append(f'<text x="24" y="{H-22}" fill="{DIM}" font-size="12">{escape(note)}</text>')
-    out.append(f'<text x="{W-24}" y="{H-22}" fill="{FAINT}" font-size="11" text-anchor="end">one building per day</text>')
+        h = 2.0 if c == 0 else 8 + 88 * (c / peak) ** 0.6
+        bx = ox + (wi - di + 6) * hw
+        by = oy + (wi + di) * hh
+        g = (f'<polygon points="{bx:.1f},{by-h:.1f} {bx+hw:.1f},{by+hh-h:.1f} {bx:.1f},{by+2*hh-h:.1f} {bx-hw:.1f},{by+hh-h:.1f}" fill="{top}"/>'
+             f'<polygon points="{bx-hw:.1f},{by+hh-h:.1f} {bx:.1f},{by+2*hh-h:.1f} {bx:.1f},{by+2*hh:.1f} {bx-hw:.1f},{by+hh:.1f}" fill="{left}"/>'
+             f'<polygon points="{bx:.1f},{by+2*hh-h:.1f} {bx+hw:.1f},{by+hh-h:.1f} {bx+hw:.1f},{by+hh:.1f} {bx:.1f},{by+2*hh:.1f}" fill="{right}"/>')
+        for k in range(max(0, int(h // 9) - 1)):
+            wy = by + 2 * hh - h + 6 + k * 8
+            for side, sx in ((-1, bx - hw * .62), (1, bx + hw * .38)):
+                if rnd.random() < .7:
+                    g += (f'<rect class="tw" x="{sx:.1f}" y="{wy + (hh*.35 if side < 0 else 0):.1f}" width="1.8" height="2.2" '
+                          f'fill="#a5f3fc" style="animation-delay:{rnd.random()*4:.1f}s"/>')
+        out.append(f'<g class="b" style="animation-delay:{wi*0.025:.2f}s">{g}</g>')
+    b = x["busiest"]
+    bday = dt.date.fromisoformat(b["date"]).strftime("%b %d") if b["date"] else "-"
+    out.append(f'<text x="{CR}" y="210" font-size="11" text-anchor="end"><tspan fill="{ACC}" font-weight="700">{d["year_total"]:,}</tspan>'
+               f'<tspan fill="{DIM}"> contributions · last 365 days</tspan></text>'
+               f'<text x="{CR}" y="228" font-size="11" text-anchor="end" fill="{DIM}">busiest day <tspan fill="{TEXT}">{bday}</tspan> · {b["contributionCount"]}</text>'
+               f'<text x="{CR}" y="246" font-size="11" text-anchor="end" fill="{DIM}">{x["active"]} active days</text>')
+    out.append(f'<text x="{CL}" y="{H-14}" fill="{DIM}" font-size="9.5">quiet</text>')
+    for i, (top, _, _) in enumerate(pal):
+        out.append(f'<rect x="{CL + 42 + i*12}" y="{H-23}" width="9" height="9" fill="{top}"/>')
+    out.append(f'<text x="{CL + 108}" y="{H-14}" fill="{DIM}" font-size="9.5">skyscraper</text>')
     return svg(W, H, "".join(out), css, "Contribution city")
 
 
-def card(p: dict) -> str:
-    css = ".bar{animation:glow 2.4s ease-in-out infinite;}@keyframes glow{50%{opacity:.45}}"
-    tag_w = 16 + 7.2 * len(p["tag"])
-    out = [f'<g class="c"><rect x="6" y="6" width="428" height="218" rx="14" fill="{PANEL}" stroke="{BORDER}"/>',
-           f'<rect class="bar" x="6" y="6" width="428" height="4" rx="2" fill="{p["color"]}"/>',
-           f'<text x="26" y="46" fill="{TEXT}" font-size="18" font-weight="800">{escape(p["title"])}</text>',
-           f'<rect x="{414-tag_w:.0f}" y="28" width="{tag_w:.0f}" height="24" rx="12" fill="none" stroke="{p["color"]}"/>',
-           f'<text x="{414-tag_w/2:.0f}" y="44" fill="{p["color"]}" font-size="11" font-weight="700" text-anchor="middle">{escape(p["tag"])}</text>']
-    for i, line in enumerate(wrap(p["desc"], 50)[:5]):
-        out.append(f'<text x="26" y="{80 + i*19}" fill="{DIM}" font-size="12.5">{escape(line)}</text>')
-    x = 26.0
-    for t in p["tech"]:
-        w = 18 + 7.4 * len(t)
-        out.append(f'<rect x="{x:.0f}" y="182" width="{w:.0f}" height="24" rx="6" fill="{BG}" stroke="{BORDER}"/>'
-                   f'<text x="{x+w/2:.0f}" y="198" fill="{TEXT}" font-size="11.5" text-anchor="middle">{escape(t)}</text>')
-        x += w + 8
-    if p["url"]:
-        label = "repo →" if "github.com" in p["url"] else "live demo →"
-        out.append(f'<text x="414" y="199" fill="{p["color"]}" font-size="12" text-anchor="end">{label}</text>')
-    out.append("</g>")
-    return svg(440, 230, "".join(out), css, p["title"])
+# ── Project cards (two per row, each its own image) ──────────────────────────
+def card(i: int, p: dict) -> str:
+    col = i % 2
+    sw, H = W // 2, 172
+    x0 = col * sw
+    gap = 14
+    cw = (CR - CL - gap) / 2
+    x = CL + col * (cw + gap) - x0
+    badge_col = {"LIVE": GREEN, "OPEN SOURCE": GREEN, "BUILDING": PINK}.get(p["badge"].split(" ")[0], ACC)
+    if p["badge"].startswith("OPEN"):
+        badge_col = GREEN
+    bw = 14 + 6.2 * len(p["badge"])
+    arrow = " ↗" if p["url"] else ""
+    out = [frame(sw, H, x0), notched(x, 6, cw, 150, 12),
+           f'<text x="{x+16}" y="32" fill="{ACC}" font-size="14" font-weight="800">{escape(p["title"])}{arrow}</text>',
+           f'<rect x="{x+16}" y="42" width="{bw:.0f}" height="15" fill="none" stroke="{badge_col}" stroke-width="1"/>',
+           f'<text x="{x+16+bw/2:.0f}" y="53" fill="{badge_col}" font-size="8.5" letter-spacing="1.4" text-anchor="middle">{escape(p["badge"])}</text>']
+    for j, line in enumerate(wrap(p["desc"], 52)[:3]):
+        out.append(f'<text x="{x+16}" y="{80 + j*17}" fill="{TEXT}" font-size="11.5">{escape(line)}</text>')
+    out.append(f'<text x="{x+16}" y="142" fill="{DIM}" font-size="10">{escape(p["tech"])}</text>'
+               f'<text x="{x+cw-14}" y="142" fill="{AMBER if p["note"] == "live demo" else FAINT}" font-size="10" text-anchor="end">'
+               f'{"● " if p["note"] == "live demo" else ""}{escape(p["note"])}</text>')
+    return svg(sw, H, "".join(out), title=p["title"])
 
 
+# ── Stack ────────────────────────────────────────────────────────────────────
 def stack() -> str:
-    H = 40 + len(STACK) * 62
-    css = ""
-    out = [panel(W, H)]
-    for i, (label, icons, chips) in enumerate(STACK):
-        y = 22 + i * 62
-        g = [f'<text x="28" y="{y+30}" fill="{TEAL}" font-size="13">{escape(label)}</text>']
-        x = 190.0
-        for name in icons:
-            g.append(f'<image href="{icon(name)}" x="{x:.0f}" y="{y+6}" width="40" height="40"/>')
-            x += 50
-        for chip in chips:
-            w = 20 + 7.4 * len(chip)
-            g.append(f'<rect x="{x:.0f}" y="{y+12}" width="{w:.0f}" height="28" rx="8" fill="{BG}" stroke="{BORDER}"/>'
-                     f'<text x="{x+w/2:.0f}" y="{y+31}" fill="{TEXT}" font-size="12" text-anchor="middle">{escape(chip)}</text>')
-            x += w + 10
-        out.append(f'<g class="r" style="animation-delay:{i*0.15:.2f}s">{"".join(g)}</g>')
-    return svg(W, H, "".join(out), css, "Tech stack")
+    H = 24 + len(STACK) * 36
+    out = [frame(W, H)]
+    for i, (lab, items) in enumerate(STACK):
+        y = 10 + i * 36
+        out.append(f'<text x="{CL}" y="{y+18}" fill="{DIM}" font-size="11.5">{escape(lab)}</text>'
+                   f'<text x="{CL+118}" y="{y+18}" fill="{ACC}" font-size="12">›</text>')
+        cx = CL + 140.0
+        for it in items:
+            w = 16 + 7.2 * len(it)
+            out.append(f'<rect x="{cx:.0f}" y="{y+3}" width="{w:.0f}" height="22" fill="#071119" stroke="{ACC_LO}"/>'
+                       f'<text x="{cx+w/2:.0f}" y="{y+18}" fill="{ACC}" font-size="11" font-weight="700" text-anchor="middle">{escape(it)}</text>')
+            cx += w + 8
+    return svg(W, H, "".join(out), title="Stack")
 
 
+# ── Footer ───────────────────────────────────────────────────────────────────
 def footer(d: dict) -> str:
-    css = (".ecg{stroke-dasharray:700;stroke-dashoffset:700;animation:beat 3.4s linear infinite;}"
-           "@keyframes beat{to{stroke-dashoffset:-700}}"
-           ".cursor{animation:blink 1s step-end infinite;}@keyframes blink{50%{opacity:0}}")
-    contact = f"mail: {EMAIL}" if EMAIL else "github.com/KwikirizaDan"
-    body = (panel(W, 130) +
-            f'<text x="28" y="42" fill="{TEAL}" font-size="15">$ exit</text>'
-            f'<text x="28" y="68" fill="{DIM}" font-size="13">heartbeat: stable · status: open to remote work · updated {d["updated"]}</text>'
-            f'<text x="28" y="94" fill="{TEXT}" font-size="13">{escape(contact)}<tspan class="cursor" fill="{TEAL}"> █</tspan></text>'
-            f'<path class="ecg" d="{ecg_path(560, 100, 1)}" fill="none" stroke="{TEAL}" stroke-width="2" stroke-linejoin="round"/>')
-    return svg(W, 130, body, css, "Connection closed")
+    H = 120
+    css = (".ecg{stroke-dasharray:700;stroke-dashoffset:700;animation:beat 3.6s linear infinite;}"
+           "@keyframes beat{to{stroke-dashoffset:-700}}")
+    body = (frame(W, H, bottom=True) +
+            f'<text x="{CL}" y="34" font-size="13"><tspan fill="{ACC}">$ </tspan><tspan fill="{TEXT}">exit</tspan></text>'
+            f'<text x="{CL}" y="56" font-size="13" fill="{TEXT}">connection to <tspan fill="{ACC}">kwikirizadan</tspan> closed. '
+            f'<tspan fill="{FAINT}">// EOF</tspan><tspan class="cur" fill="{ACC}"> █</tspan></text>'
+            f'<path class="ecg" d="{ecg(CR - 300, 50, 1)}" fill="none" stroke="{ACC}" stroke-width="1.4" opacity=".7"/>')
+    return svg(W, H, body, title="Connection closed")
 
 
 # ── README ───────────────────────────────────────────────────────────────────
-def readme(d: dict) -> str:
-    links = []
-    if EMAIL:
-        links.append((f"mailto:{EMAIL}", "email", "Email"))
-    if LINKEDIN:
-        links.append((LINKEDIN, "linkedin", "LinkedIn"))
-    links += [("https://skolia-omega.vercel.app", "skolia", "Skolia live demo"),
-              ("https://lendwel.vercel.app", "lendwell", "LendWell live demo"),
-              ("https://github.com/KwikirizaDan/ats-docs-generator", "ats", "ATS Docs Generator repo")]
+def readme(d: dict, x: dict, links: list) -> str:
     pct = f"{100 // len(links)}%"
-    btns = "".join(f'<a href="{u}"><img src="./assets/links/{n}.svg" width="{pct}" align="top" alt="{a}"></a>'
-                   for u, n, a in links)
+    btns = "".join(f'<a href="{u}"><img src="./assets/links/{k}.svg" width="{pct}" align="top" alt="{t}: {s}"></a>'
+                   for k, t, s, u in links)
     rows = []
     for i in range(0, len(PROJECTS), 2):
         row = ""
@@ -475,24 +508,17 @@ def readme(d: dict) -> str:
         rows.append(row)
     nl = "\n"
     return f"""<p align="center">
-<img src="./assets/header.svg" width="100%" align="top" alt="{NAME}: {ROLE}. {STACK_LINE}. {LOCATION}. Open to remote roles.">
+<img src="./assets/header.svg" width="100%" align="top" alt="Kwikiriza Dan: full-stack engineer, health data and biometric identity. OpenMRS, FHIR R4, Next.js, FastAPI, PostgreSQL. Building hospital systems in Uganda at Global Surgical Initiatives.">
 <img src="./assets/sec-links.svg" width="100%" align="top" alt="Links">
 {btns}
-<img src="./assets/sec-stats.svg" width="100%" align="top" alt="Activity">
-<img src="./assets/stats.svg" width="100%" align="top" alt="{d['year_total']} contributions this year, {d['repos']} repositories, {d['prs']} pull requests, longest streak {d['longest']} days, 10 paying clients, on GitHub since {d['since']}.">
-<img src="./assets/city.svg" width="100%" align="top" alt="Contribution city: an isometric night skyline with one building per day of the last year.">
+<img src="./assets/sec-stats.svg" width="100%" align="top" alt="Stats">
+<img src="./assets/stats.svg" width="100%" align="top" alt="{d['year_total']} contributions in the last year, {d['repos']} repositories, {d['prs']} pull requests, longest streak {x['longest']} days, 10 paying clients, member since {x['since']}.">
+<img src="./assets/sec-city.svg" width="100%" align="top" alt="Contribution city">
+<img src="./assets/city.svg" width="100%" align="top" alt="Contribution city: an isometric night skyline, one building per day of the last year.">
 <img src="./assets/sec-projects.svg" width="100%" align="top" alt="Projects">
 {nl.join(rows)}
-</p>
-
-<p align="center">
-<a href="https://skolia-omega.vercel.app"><img src="./assets/skolia-login.png" width="49%" alt="Skolia sign-in screen"></a>
-<a href="https://lendwel.vercel.app"><img src="./assets/lendwell-login.png" width="49%" alt="LendWell sign-in screen"></a>
-</p>
-
-<p align="center">
-<img src="./assets/sec-stack.svg" width="100%" align="top" alt="Tech stack">
-<img src="./assets/stack.svg" width="100%" align="top" alt="Tech stack: TypeScript, React, Next.js, Python, FastAPI, Java, Spring, PostgreSQL, Redis, Docker, Kubernetes, OpenMRS, FHIR R4, Keycloak and more.">
+<img src="./assets/sec-stack.svg" width="100%" align="top" alt="Stack">
+<img src="./assets/stack.svg" width="100%" align="top" alt="Stack: TypeScript, Python, Java, Next.js, React, FastAPI, Spring Boot, PostgreSQL, Redis, Docker, Kubernetes, OpenMRS, FHIR R4, Keycloak, Metabase and more.">
 <img src="./assets/footer.svg" width="100%" align="top" alt="Connection closed.">
 </p>
 
@@ -502,30 +528,30 @@ def readme(d: dict) -> str:
 
 def main() -> None:
     d = json.loads(DATA.read_text(encoding="utf-8")) if "--offline" in sys.argv else fetch()
+    x = derived(d)
+    links = link_buttons()
     (ASSETS / "links").mkdir(parents=True, exist_ok=True)
+    for old in list(ASSETS.glob("*.svg")) + list((ASSETS / "links").glob("*.svg")):
+        old.unlink()
     files = {
         "header.svg": header(),
-        "sec-links.svg": section("cat ./contact", "get in touch"),
-        "sec-stats.svg": section("git log --stat", "activity"),
-        "sec-projects.svg": section("ls ./projects", "selected work"),
-        "sec-stack.svg": section("cat stack.yml", "tools I use"),
-        "stats.svg": stats(d),
-        "city.svg": city(d),
+        "sec-links.svg": section("links", 1, "ping kwikirizadan --all-channels"),
+        "sec-stats.svg": section("stats", 2, "gh stats --user kwikirizadan"),
+        "sec-city.svg": section("contribution-city", 3, "render-city --last 365d", "one building per day"),
+        "sec-projects.svg": section("projects", 4, "ls -l ~/projects"),
+        "sec-stack.svg": section("stack", 5, "scan --loadout --top-level"),
+        "stats.svg": stats(d, x),
+        "city.svg": city(d, x),
         "stack.svg": stack(),
         "footer.svg": footer(d),
-        "links/skolia.svg": button("Skolia", "live demo", "#f5c518"),
-        "links/lendwell.svg": button("LendWell", "live demo", GREEN),
-        "links/ats.svg": button("ATS Generator", "open-source repo", "#a78bfa"),
     }
-    if EMAIL:
-        files["links/email.svg"] = button("Email", "get in touch", TEAL)
-    if LINKEDIN:
-        files["links/linkedin.svg"] = button("LinkedIn", "connect", "#0a66c2")
-    for p in PROJECTS:
-        files[f"card-{p['slug']}.svg"] = card(p)
+    for i, (k, t, s, _) in enumerate(links):
+        files[f"links/{k}.svg"] = button(i, len(links), t, s)
+    for i, p in enumerate(PROJECTS):
+        files[f"card-{p['slug']}.svg"] = card(i, p)
     for name, content in files.items():
         (ASSETS / name).write_text(content, encoding="utf-8", newline="\n")
-    (ROOT / "README.md").write_text(readme(d), encoding="utf-8", newline="\n")
+    (ROOT / "README.md").write_text(readme(d, x, links), encoding="utf-8", newline="\n")
     print(f"rendered {len(files)} SVGs + README.md")
 
 
