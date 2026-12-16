@@ -216,6 +216,35 @@ def ecg_path(x0: float, y0: float, repeats: int, period: int = 300) -> str:
     return "M" + " L".join(f"{x:.0f},{y:.0f}" for x, y in pts)
 
 
+FACE_LM = [(-30, -20), (-31, -2), (-28, 16), (-21, 31), (-11, 41), (0, 44), (11, 41), (21, 31),
+           (28, 16), (31, -2), (30, -20), (-17, -14), (-8, -14), (8, -14), (17, -14), (0, -2),
+           (-6, 7), (6, 7), (-11, 21), (0, 24), (11, 21)]
+FACE_MESH = [(0, 11), (11, 12), (12, 15), (15, 13), (13, 14), (14, 10), (12, 16), (16, 18), (18, 19),
+             (19, 20), (20, 17), (17, 13), (16, 17), (15, 19), (3, 18), (7, 20), (1, 11), (9, 14), (5, 19)]
+
+
+def face_panel() -> str:
+    """Face recognition: landmarks, a mesh that draws itself, a scan line and a liveness tick."""
+    mesh = " ".join(f"M{FACE_LM[a][0]},{FACE_LM[a][1]} L{FACE_LM[b][0]},{FACE_LM[b][1]}" for a, b in FACE_MESH)
+    dots = "".join(f'<circle class="lm" style="animation-delay:{i*0.11:.2f}s" cx="{x}" cy="{y}" r="2.1" fill="{BLUE}"/>'
+                   for i, (x, y) in enumerate(FACE_LM))
+    brackets = "".join(
+        f'<path class="brk" d="M{sx*44},{sy*40+(-sy)*12} L{sx*44},{sy*40} L{sx*44+(-sx)*12},{sy*40}" '
+        f'fill="none" stroke="{BLUE}" stroke-width="2.4" stroke-linecap="round"/>'
+        for sx in (-1, 1) for sy in (-1, 1))
+    return f"""<g transform="translate(642,148)">
+ <rect x="-66" y="-78" width="132" height="152" rx="16" fill="#071019" stroke="{BORDER}"/>
+ <g clip-path="url(#fc)">
+  <ellipse cx="0" cy="8" rx="33" ry="44" fill="none" stroke="{BLUE}" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <path d="M-28,-30 Q0,-54 28,-30" fill="none" stroke="{BLUE}" stroke-opacity=".35" stroke-width="1.5"/>
+  <path class="mesh" d="{mesh}" fill="none" stroke="{BLUE}" stroke-opacity=".55" stroke-width="1"/>
+  {dots}{brackets}
+  <rect class="fscan" x="-66" y="-78" width="132" height="30" fill="url(#fg)"/>
+ </g>
+ <text x="0" y="98" fill="{DIM}" font-size="11" text-anchor="middle">face · liveness <tspan class="ok" fill="{GREEN}">✓</tspan></text>
+</g>"""
+
+
 def header() -> str:
     css = """
 .type{animation:type 1.4s steps(8) .3s both;}@keyframes type{from{width:0}to{width:110px}}
@@ -227,6 +256,11 @@ def header() -> str:
 .scan{animation:scan 2.4s ease-in-out infinite alternate;}@keyframes scan{to{transform:translateY(122px)}}
 .dot{animation:pulse 1.6s ease-in-out infinite;}@keyframes pulse{50%{opacity:.3}}
 .ring{animation:ring 3s ease-in-out infinite;}@keyframes ring{50%{stroke-opacity:.25}}
+.fscan{animation:fscan 2.8s ease-in-out infinite alternate;}@keyframes fscan{to{transform:translateY(118px)}}
+.lm{animation:lm 2.4s ease-in-out infinite;}@keyframes lm{0%,100%{opacity:.25}50%{opacity:1}}
+.brk{animation:brk 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}@keyframes brk{50%{transform:scale(.9)}}
+.mesh{stroke-dasharray:400;stroke-dashoffset:400;animation:mesh 4s ease-in-out infinite;}@keyframes mesh{50%,100%{stroke-dashoffset:0}}
+.ok{opacity:0;animation:ok 4s ease-in-out infinite;}@keyframes ok{0%,55%{opacity:0}65%,100%{opacity:1}}
 """
     ridges = "".join(
         f'<ellipse class="ring" style="animation-delay:{i*0.2:.1f}s" cx="0" cy="4" rx="{7+i*6.5}" ry="{10+i*8}" '
@@ -238,6 +272,8 @@ def header() -> str:
  <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{TEAL}" stop-opacity="0"/><stop offset=".8" stop-color="{TEAL}" stop-opacity=".3"/><stop offset="1" stop-color="{TEAL}" stop-opacity=".95"/></linearGradient>
  <filter id="glow" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
  <clipPath id="tc"><rect class="type" x="44" y="60" width="0" height="28"/></clipPath>
+ <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{BLUE}" stop-opacity="0"/><stop offset=".8" stop-color="{BLUE}" stop-opacity=".25"/><stop offset="1" stop-color="{BLUE}" stop-opacity=".9"/></linearGradient>
+ <clipPath id="fc"><rect x="-66" y="-78" width="132" height="152" rx="16"/></clipPath>
  <clipPath id="fp"><rect x="-66" y="-78" width="132" height="152" rx="16"/></clipPath>
 </defs>
 <rect x="1" y="1" width="{W-2}" height="318" rx="14" fill="url(#bg)" stroke="{BORDER}"/>
@@ -255,7 +291,8 @@ def header() -> str:
  <text x="274" y="227" fill="{DIM}" font-size="13">{escape(LOCATION)}</text>
 </g>
 <path class="ecg" d="{ecg_path(-10, 282, 4)}" fill="none" stroke="{TEAL}" stroke-width="2.4" stroke-linejoin="round" filter="url(#glow)"/>
-<g transform="translate(764,148)">
+{face_panel()}
+<g transform="translate(786,148)">
  <rect x="-66" y="-78" width="132" height="152" rx="16" fill="#071019" stroke="{BORDER}"/>
  <g clip-path="url(#fp)">{ridges}<rect class="scan" x="-66" y="-78" width="132" height="34" fill="url(#sg)"/></g>
  <text x="0" y="98" fill="{DIM}" font-size="11" text-anchor="middle">1:N match · 98.7%</text>
