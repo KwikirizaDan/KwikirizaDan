@@ -3,7 +3,7 @@
 <img src="./assets/sec-links.svg" width="100%" align="top" alt="Links">
 <a href="mailto:kwikirizadan55@gmail.com"><img src="./assets/links/email.svg" width="20%" align="top" alt="Email: say hi"></a><a href="https://www.linkedin.com/in/kwikiriza-dan-105819221/"><img src="./assets/links/linkedin.svg" width="20%" align="top" alt="LinkedIn: in/kwikiriza-dan-10"></a><a href="https://skolia-omega.vercel.app"><img src="./assets/links/skolia.svg" width="20%" align="top" alt="Skolia: live demo"></a><a href="https://lendwel.vercel.app"><img src="./assets/links/lendwell.svg" width="20%" align="top" alt="LendWell: live demo"></a><a href="https://github.com/KwikirizaDan/ats-docs-generator"><img src="./assets/links/ats.svg" width="20%" align="top" alt="ATS Gen: open source"></a>
 <img src="./assets/sec-stats.svg" width="100%" align="top" alt="Stats">
-<img src="./assets/stats.svg" width="100%" align="top" alt="135 contributions in the last year, 19 repositories, 25 pull requests, longest streak 3 days, 10 paying clients, member since Mar 2023.">
+<img src="./assets/stats.svg" width="100%" align="top" alt="136 contributions in the last year, 19 repositories, 25 pull requests, longest streak 3 days, 10 paying clients, member since Mar 2023.">
 <img src="./assets/sec-city.svg" width="100%" align="top" alt="Contribution city">
 <img src="./assets/city.svg" width="100%" align="top" alt="Contribution city: an isometric night skyline, one building per day of the last year.">
 <img src="./assets/sec-projects.svg" width="100%" align="top" alt="Projects">
